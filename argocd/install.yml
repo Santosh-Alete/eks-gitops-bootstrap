@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argocd
+---
+# ArgoCD is installed via Helm in bootstrap.sh
+# This manifest creates the namespace and any pre-requisites
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+data:
+  # Enable status badge
+  statusbadge.enabled: "true"
+  # Application resync period
+  timeout.reconciliation: "180s"
+  # Resource exclusions (don't track these)
+  resource.exclusions: |
+    - apiGroups:
+        - "events.k8s.io"
+      kinds:
+        - Event
+      clusters:
+        - "*"
