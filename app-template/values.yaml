@@ -1,0 +1,75 @@
+# Application configuration
+replicaCount: 2
+
+image:
+  repository: ""  # REQUIRED: your ECR image
+  tag: ""         # REQUIRED: image tag (never use 'latest')
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Health checks (adjust paths for your app)
+probes:
+  liveness:
+    path: /health
+    port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readiness:
+    path: /ready
+    port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+# Auto-scaling
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilization: 70
+  targetMemoryUtilization: 80
+
+# Pod Disruption Budget
+pdb:
+  enabled: true
+  minAvailable: 1
+
+# Security context (restricted by default)
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+  readOnlyRootFilesystem: true
+
+# Service account with IRSA
+serviceAccount:
+  create: true
+  annotations: {}
+  # eks.amazonaws.com/role-arn: arn:aws:iam::ACCOUNT:role/my-role
+
+# Labels (required by Kyverno policies)
+labels:
+  app: ""          # REQUIRED
+  team: ""         # REQUIRED
+  environment: ""  # REQUIRED
+
+# Environment variables
+env: []
+# - name: DB_HOST
+#   value: "mydb.cluster.us-east-1.rds.amazonaws.com"
+
+# Secrets from AWS Secrets Manager (via External Secrets Operator)
+externalSecrets: []
+# - name: db-credentials
+#   secretStore: aws-secrets-manager
+#   key: /prod/myapp/db

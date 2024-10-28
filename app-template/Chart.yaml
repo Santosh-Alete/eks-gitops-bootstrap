@@ -1,0 +1,5 @@
+apiVersion: v2
+name: app-template
+description: Standardized Helm chart for application deployments with best practices
+version: 1.0.0
+appVersion: "1.0.0"
